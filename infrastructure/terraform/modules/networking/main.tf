@@ -178,3 +178,103 @@ resource "aws_security_group" "database-sg" {
     security_groups = [aws_security_group.worker-sg.id]
   }
 }
+
+resource "aws_security_group" "vpc-endpoint-sg" {
+  name        = "${var.project_name}-vpc-endpoint-sg"
+  description = "Security group for VPC Endpoint"
+  vpc_id      = aws_vpc.main.id
+
+  ingress {
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    security_groups = [
+      [aws_security_group.api-sg.id]
+      [aws_security_group.worker-sg.id]
+      [aws_security_group.dashboard-sg.id]
+    ]  
+  }
+
+}
+
+resource "aws_vpc_endpoint" "s3" {
+  vpc_id            = aws_vpc.main.id
+  service_name      = "com.amazonaws.${var.region}.s3"
+  vpc_endpoint_type = "Gateway"
+
+  route_table_ids = [aws_route_table.public.id, aws_route_table.private.id]
+
+  tags = {
+    Name = "${var.project_name}-s3-endpoint"
+  }
+}
+
+resource "aws_vpc_endpoint" "sqs" {
+
+  vpc_id            = aws_vpc.main.id
+  service_name      = "com.amazonaws.${var.region}.sqs"
+  vpc_endpoint_type = "Interface"
+  private_dns_enabled = true
+
+  security_group_ids = [aws_security_group.vpc-endpoint-sg.id]
+  subnet_ids         = aws_subnet.private.id
+
+  tags = {
+    Name = "${var.project_name}-sqs-endpoint"
+  }
+}
+
+resource "aws_vpc_endpoint" "ecr-api" {
+  vpc_id            = aws_vpc.main.id
+  service_name      = "com.amazonaws.${var.region}.ecr.api"
+  vpc_endpoint_type = "Interface"
+  private_dns_enabled = true
+
+  security_group_ids = [aws_security_group.vpc-endpoint-sg.id]
+  subnet_ids         = aws_subnet.private.id
+
+  tags = {
+    Name = "${var.project_name}-ecr-api-endpoint"
+  }
+}
+resource "aws_vpc_endpoint" "ecr-dkr" {
+  vpc_id            = aws_vpc.main.id
+  service_name      = "com.amazonaws.${var.region}.ecr.dkr"
+  vpc_endpoint_type = "Interface"
+  private_dns_enabled = true
+
+  security_group_ids = [aws_security_group.vpc-endpoint-sg.id]
+  subnet_ids         = aws_subnet.private.id
+
+  tags = {
+    Name = "${var.project_name}-ecr-dkr-endpoint"
+  }
+}
+
+resource "aws_vpc_endpoint" "secretsmanager" {
+  vpc_id            = aws_vpc.main.id
+  service_name      = "com.amazonaws.${var.region}.secretsmanager"
+  vpc_endpoint_type = "Interface"
+  private_dns_enabled = true
+
+  security_group_ids = [aws_security_group.vpc-endpoint-sg.id]
+  subnet_ids         = aws_subnet.private.id
+
+  tags = {
+    Name = "${var.project_name}-secretsmanager-endpoint"
+  }
+}
+
+resource "aws_vpc_endpoint" "cloudwatch" {
+  vpc_id            = aws_vpc.main.id
+  service_name      = "com.amazonaws.${var.region}.logs"
+  vpc_endpoint_type = "Interface"
+  private_dns_enabled = true
+
+  security_group_ids = [aws_security_group.vpc-endpoint-sg.id]
+  subnet_ids         = aws_subnet.private.id
+
+  tags = {
+    Name = "${var.project_name}-cloudwatch-endpoint"
+  }
+}

@@ -33,7 +33,11 @@ variable "api_port" {
   default = 8080
 }
 
-varable "dashboard_port" {
+variable "dashboard_port" {
   type    = number
   default = 8081
+}
+variable "region" {
+  type    = string
+  default = "eu-west-1"
 }
