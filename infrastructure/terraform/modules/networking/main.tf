@@ -146,3 +146,35 @@ resource "aws_security_group" "dashboard-sg" {
   }
 }
 
+resource "aws_security_group" "worker-sg" {
+  name        = "${var.project_name}-worker-sg"
+  description = "Security group for Worker"
+  vpc_id      = aws_vpc.main.id
+
+    egress {
+    from_port   = 0 
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+    }
+}
+
+resource "aws_security_group" "database-sg" {
+  name        = "${var.project_name}-database-sg"
+  description = "Security group for Database"
+  vpc_id      = aws_vpc.main.id
+
+  ingress {
+    from_port   = 5432
+    to_port     = 5432
+    protocol    = "tcp"
+    security_groups = [aws_security_group.api-sg.id]
+  }
+
+  ingress {
+    from_port   = 5432
+    to_port     = 5432
+    protocol    = "tcp"
+    security_groups = [aws_security_group.worker-sg.id]
+  }
+}
