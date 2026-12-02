@@ -1,6 +1,5 @@
 variable "project_name" {
-  type    = string
-  default = "url-shortener"
+  type = string
 }
 
 variable "vpc_cidr" {
@@ -29,13 +28,11 @@ variable "internet_gateway" {
   default = true
 }
 variable "api_port" {
-  type    = number
-  default = 8080
+  type = number
 }
 
 variable "dashboard_port" {
-  type    = number
-  default = 8081
+  type = number
 }
 variable "region" {
   type    = string

@@ -106,7 +106,7 @@ resource "aws_security_group" "alb-sg" {
     to_port     = 0
     protocol    = "-1"
     cidr_blocks = ["0.0.0.0/0"]
-  
+
   }
 }
 resource "aws_security_group" "api-sg" {
@@ -115,31 +115,31 @@ resource "aws_security_group" "api-sg" {
   vpc_id      = aws_vpc.main.id
 
   ingress {
-    from_port   = var.api_port
-    to_port     = var.api_port
-    protocol    = "tcp"
+    from_port       = var.api_port
+    to_port         = var.api_port
+    protocol        = "tcp"
     security_groups = [aws_security_group.alb-sg.id]
   }
-    egress {
-    from_port   = 0 
+  egress {
+    from_port   = 0
     to_port     = 0
     protocol    = "-1"
     cidr_blocks = ["0.0.0.0/0"]
   }
-  }
+}
 resource "aws_security_group" "dashboard-sg" {
   name        = "${var.project_name}-dashboard-sg"
   description = "Security group for Dashboard"
   vpc_id      = aws_vpc.main.id
 
   ingress {
-    from_port   = var.dashboard_port
-    to_port     = var.dashboard_port
-    protocol    = "tcp"
+    from_port       = var.dashboard_port
+    to_port         = var.dashboard_port
+    protocol        = "tcp"
     security_groups = [aws_security_group.alb-sg.id]
   }
-    egress {
-    from_port   = 0 
+  egress {
+    from_port   = 0
     to_port     = 0
     protocol    = "-1"
     cidr_blocks = ["0.0.0.0/0"]
@@ -151,12 +151,12 @@ resource "aws_security_group" "worker-sg" {
   description = "Security group for Worker"
   vpc_id      = aws_vpc.main.id
 
-    egress {
-    from_port   = 0 
+  egress {
+    from_port   = 0
     to_port     = 0
     protocol    = "-1"
     cidr_blocks = ["0.0.0.0/0"]
-    }
+  }
 }
 
 resource "aws_security_group" "database-sg" {
@@ -165,16 +165,16 @@ resource "aws_security_group" "database-sg" {
   vpc_id      = aws_vpc.main.id
 
   ingress {
-    from_port   = 5432
-    to_port     = 5432
-    protocol    = "tcp"
+    from_port       = 5432
+    to_port         = 5432
+    protocol        = "tcp"
     security_groups = [aws_security_group.api-sg.id]
   }
 
   ingress {
-    from_port   = 5432
-    to_port     = 5432
-    protocol    = "tcp"
+    from_port       = 5432
+    to_port         = 5432
+    protocol        = "tcp"
     security_groups = [aws_security_group.worker-sg.id]
   }
 }
@@ -185,14 +185,14 @@ resource "aws_security_group" "vpc-endpoint-sg" {
   vpc_id      = aws_vpc.main.id
 
   ingress {
-    from_port   = 443
-    to_port     = 443
-    protocol    = "tcp"
+    from_port = 443
+    to_port   = 443
+    protocol  = "tcp"
     security_groups = [
       [aws_security_group.api-sg.id]
       [aws_security_group.worker-sg.id]
       [aws_security_group.dashboard-sg.id]
-    ]  
+    ]
   }
 
 }
@@ -210,14 +210,14 @@ resource "aws_vpc_endpoint" "s3" {
 }
 
 resource "aws_vpc_endpoint" "sqs" {
-
-  vpc_id            = aws_vpc.main.id
-  service_name      = "com.amazonaws.${var.region}.sqs"
-  vpc_endpoint_type = "Interface"
+  count               = length(var.private_subnets)
+  vpc_id              = aws_vpc.main.id
+  service_name        = "com.amazonaws.${var.region}.sqs"
+  vpc_endpoint_type   = "Interface"
   private_dns_enabled = true
 
   security_group_ids = [aws_security_group.vpc-endpoint-sg.id]
-  subnet_ids         = aws_subnet.private.id
+  subnet_ids         = aws_subnet.private[*].id
 
   tags = {
     Name = "${var.project_name}-sqs-endpoint"
@@ -225,26 +225,28 @@ resource "aws_vpc_endpoint" "sqs" {
 }
 
 resource "aws_vpc_endpoint" "ecr-api" {
-  vpc_id            = aws_vpc.main.id
-  service_name      = "com.amazonaws.${var.region}.ecr.api"
-  vpc_endpoint_type = "Interface"
+  count               = length(var.private_subnets)
+  vpc_id              = aws_vpc.main.id
+  service_name        = "com.amazonaws.${var.region}.ecr.api"
+  vpc_endpoint_type   = "Interface"
   private_dns_enabled = true
 
   security_group_ids = [aws_security_group.vpc-endpoint-sg.id]
-  subnet_ids         = aws_subnet.private.id
+  subnet_ids         = aws_subnet.private[*].id
 
   tags = {
     Name = "${var.project_name}-ecr-api-endpoint"
   }
 }
 resource "aws_vpc_endpoint" "ecr-dkr" {
-  vpc_id            = aws_vpc.main.id
-  service_name      = "com.amazonaws.${var.region}.ecr.dkr"
-  vpc_endpoint_type = "Interface"
+  count               = length(var.private_subnets)
+  vpc_id              = aws_vpc.main.id
+  service_name        = "com.amazonaws.${var.region}.ecr.dkr"
+  vpc_endpoint_type   = "Interface"
   private_dns_enabled = true
 
   security_group_ids = [aws_security_group.vpc-endpoint-sg.id]
-  subnet_ids         = aws_subnet.private.id
+  subnet_ids         = aws_subnet.private[*].id
 
   tags = {
     Name = "${var.project_name}-ecr-dkr-endpoint"
@@ -252,13 +254,14 @@ resource "aws_vpc_endpoint" "ecr-dkr" {
 }
 
 resource "aws_vpc_endpoint" "secretsmanager" {
-  vpc_id            = aws_vpc.main.id
-  service_name      = "com.amazonaws.${var.region}.secretsmanager"
-  vpc_endpoint_type = "Interface"
+  count               = length(var.private_subnets)
+  vpc_id              = aws_vpc.main.id
+  service_name        = "com.amazonaws.${var.region}.secretsmanager"
+  vpc_endpoint_type   = "Interface"
   private_dns_enabled = true
 
   security_group_ids = [aws_security_group.vpc-endpoint-sg.id]
-  subnet_ids         = aws_subnet.private.id
+  subnet_ids         = aws_subnet.private[*].id
 
   tags = {
     Name = "${var.project_name}-secretsmanager-endpoint"
@@ -266,13 +269,14 @@ resource "aws_vpc_endpoint" "secretsmanager" {
 }
 
 resource "aws_vpc_endpoint" "cloudwatch" {
-  vpc_id            = aws_vpc.main.id
-  service_name      = "com.amazonaws.${var.region}.logs"
-  vpc_endpoint_type = "Interface"
+  count               = length(var.private_subnets)
+  vpc_id              = aws_vpc.main.id
+  service_name        = "com.amazonaws.${var.region}.logs"
+  vpc_endpoint_type   = "Interface"
   private_dns_enabled = true
 
   security_group_ids = [aws_security_group.vpc-endpoint-sg.id]
-  subnet_ids         = aws_subnet.private.id
+  subnet_ids         = aws_subnet.private[*].id
 
   tags = {
     Name = "${var.project_name}-cloudwatch-endpoint"
