@@ -1,4 +1,4 @@
 output "alb_arn" {
-  description = "The ARN of the ALB"
-  value       = aws_lb.alb.arn
-    }
+  description = "ARN of the Application Load Balancer"
+  value       = aws_alb.main.arn
+}

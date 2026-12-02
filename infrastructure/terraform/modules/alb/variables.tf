@@ -17,3 +17,17 @@ variable "alb_security_group_id" {
   description = "Security group ID for the ALB"
   type        = string
 }
+
+variable "certificate_arn" {
+  description = "ARN of the SSL certificate for HTTPS"
+  type        = string
+}
+
+variable "api_port" {
+  description = "Port for the API"
+  type        = number
+}
+variable "dashboard_port" {
+  description = "Port for the dashboard"
+  type        = number
+}
