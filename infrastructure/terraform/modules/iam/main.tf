@@ -1,3 +1,5 @@
+
+#execution role 
 resource "aws_iam_role" "ecs_execution_role" {
   name = "${var.project_name}-ecs-execution-role"
 
@@ -19,11 +21,13 @@ resource "aws_iam_role" "ecs_execution_role" {
   }
 }
 
+#policy attachment 
 resource "aws_iam_role_policy_attachment" "ecs_execution_managed" {
   role       = aws_iam_role.ecs_execution_role.name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
 }
 
+#inline policy  secrets
 resource "aws_iam_role_policy" "ecs_execution_secrets" {
   name = "${var.project_name}-secrets-access"
   role = aws_iam_role.ecs_execution_role.id
@@ -44,6 +48,8 @@ resource "aws_iam_role_policy" "ecs_execution_secrets" {
   })
 }
 
+
+#task role
 resource "aws_iam_role" "api_task_role" {
   name = "${var.project_name}-api-task-role"
 
@@ -65,9 +71,10 @@ resource "aws_iam_role" "api_task_role" {
   }
 }
 
-resource "aws_iam_policy" "send_to_sqs_policy" {
-  name        = "${var.project_name}-send-to-sqs"
-  description = "Policy to allow sending messages to SQS"
+#send aqs api policy 
+resource "aws_iam_role_policy" "api_sqs_policy" {
+  name = "${var.project_name}-api-sqs-policy"
+  role = aws_iam_role.api_task_role.id
 
   policy = jsonencode({
     Version = "2012-10-17"
@@ -77,13 +84,13 @@ resource "aws_iam_policy" "send_to_sqs_policy" {
         Action = [
           "sqs:SendMessage"
         ]
-        Resource = "*"
+        Resource = var.sqs_queue_url
       }
     ]
   })
 }
 
-
+#dashboard task role 
 resource "aws_iam_role" "dashboard_task_role" {
   name = "${var.project_name}-dashboard-task-role"
 
@@ -105,9 +112,10 @@ resource "aws_iam_role" "dashboard_task_role" {
   }
 }
 
+#worker task role
 resource "aws_iam_role" "worker_task_role" {
   name = "${var.project_name}-worker-task-role"
-    assume_role_policy = jsonencode({
+  assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
       {
@@ -121,6 +129,7 @@ resource "aws_iam_role" "worker_task_role" {
   })
 }
 
+# inline worker role  
 resource "aws_iam_role_policy" "worker_task_policy" {
   name = "${var.project_name}-worker-task-policy"
   role = aws_iam_role.worker_task_role.id
