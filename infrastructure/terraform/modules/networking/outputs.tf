@@ -21,9 +21,9 @@ output "api_security_group_id" {
   description = "The ID of the API security group"
   value       = aws_security_group.api-sg.id
 }
-output "dashboard_security_group_id" {
+output "worker_security_group_id" {
   description = "The ID of the dashboard security group"
-  value       = aws_security_group.dashboard-sg.id
+  value       = aws_security_group.worker-sg
 }
 output "alb_security_group_id" {
   description = "The ID of the ALB security group"
