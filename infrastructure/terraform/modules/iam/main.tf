@@ -84,7 +84,7 @@ resource "aws_iam_role_policy" "api_sqs_policy" {
         Action = [
           "sqs:SendMessage"
         ]
-        Resource = var.sqs_queue_url
+        Resource = var.sqs_queue_arn
       }
     ]
   })

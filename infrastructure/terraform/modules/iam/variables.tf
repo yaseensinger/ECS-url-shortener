@@ -10,6 +10,6 @@ variable "secret_arn" {
 
 variable "sqs_queue_arn" {
 
-    description = "The url of the sqs qeue"
+  description = "The url of the sqs qeue"
   type        = string
 }
