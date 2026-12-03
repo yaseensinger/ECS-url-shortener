@@ -8,7 +8,7 @@ module "alb" {
   certificate_arn       = var.certificate_arn
   api_port              = var.api_port
   dashboard_port        = var.dashboard_port
-  
+
 }
 
 module "networking" {
@@ -17,8 +17,48 @@ module "networking" {
   dashboard_port = var.dashboard_port
   api_port       = var.api_port
 }
-
+module "sqs" {
+  source       = "./modules/sqs"
+  project_name = var.project_name
+}
 module "secrets" {
   source       = "./modules/secrets"
   project_name = var.project_name
+  db_password  = var.db_password
+  db_username  = var.db_username
+}
+
+module "iam" {
+  source        = "./modules/iam"
+  secret_arn    = module.secrets.secret_arn
+  project_name  = var.project_name
+  sqs_queue_arn = module.sqs.sqs_arn
+
+}
+
+
+module "ecs" {
+  source = "./modules/ecs"
+
+  dashboard_port = var.dashboard_port
+  api_port       = var.api_port
+
+  api_target_group_arn = module.alb.alb_arn
+
+  project_name = var.project_name
+
+  api_task_role_arn       = module.iam.api_task_role
+  dashboard_task_role_arn = module.iam.dashboard_task_role
+  worker_task_role_arn    = module.iam.worker_task_role
+  ecs_execution_role_arn  = module.iam.ecs_execution_role
+
+  api_security_group_id       = module.networking.api_security_group_id
+  dashboard_security_group_id = module.networking.dashboard_security_group_id
+  worker_security_group_id    = module.networking.worker_security_group_id
+  private_subnet_ids          = module.networking.private_subnet_id
+
+  sqs_queue_url = module.sqs.sqs_url
+
+  secret_arn = module.secrets.db_secret_arn
+
 }
