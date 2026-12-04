@@ -41,7 +41,7 @@ resource "aws_iam_role_policy" "ecs_execution_secrets" {
           "secretsmanager:GetSecretValue"
         ]
         Resource = [
-          var.secret_arn
+          var.db_secret_arn
         ]
       }
     ]

@@ -3,13 +3,12 @@ variable "project_name" {
   type        = string
 }
 
-variable "secret_arn" {
-  description = "The ARN of the secret"
+variable "db_secret_arn" {
+  description = "The ARN of the database secret"
   type        = string
 }
 
 variable "sqs_queue_arn" {
-
-  description = "The url of the sqs qeue"
+  description = "The ARN of the SQS queue"
   type        = string
 }

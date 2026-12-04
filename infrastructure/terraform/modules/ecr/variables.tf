@@ -1,5 +1,5 @@
 variable "project_name" {
-    description = "name of the project"
-    value = string
+  description = "name of the project"
+  type        = string
 
 }
