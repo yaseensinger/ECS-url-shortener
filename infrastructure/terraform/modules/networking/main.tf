@@ -1,3 +1,7 @@
+data "aws_availability_zones" "available" {
+  state = "available"
+}
+
 resource "aws_vpc" "main" {
   cidr_block           = var.vpc_cidr
   enable_dns_support   = true
@@ -19,7 +23,7 @@ resource "aws_subnet" "private" {
   count             = length(var.private_subnets)
   vpc_id            = aws_vpc.main.id
   cidr_block        = var.private_subnets[count.index]
-  availability_zone = var.availability_zones[count.index % length(var.availability_zones)]
+  availability_zone = data.aws_availability_zones.available.names[count.index % length(data.aws_availability_zones.available.names)]
 
   tags = {
     Name = "${var.project_name}-private-${count.index + 1}"
@@ -30,7 +34,7 @@ resource "aws_subnet" "public" {
   count             = length(var.public_subnets)
   vpc_id            = aws_vpc.main.id
   cidr_block        = var.public_subnets[count.index]
-  availability_zone = var.availability_zones[count.index % length(var.availability_zones)]
+  availability_zone = data.aws_availability_zones.available.names[count.index % length(data.aws_availability_zones.available.names)]
 
   tags = {
     Name = "${var.project_name}-public-${count.index + 1}"
@@ -41,7 +45,7 @@ resource "aws_subnet" "database" {
   count             = length(var.database_subnets)
   vpc_id            = aws_vpc.main.id
   cidr_block        = var.database_subnets[count.index]
-  availability_zone = var.availability_zones[count.index % length(var.availability_zones)]
+  availability_zone = data.aws_availability_zones.available.names[count.index % length(data.aws_availability_zones.available.names)]
 
   tags = {
     Name = "${var.project_name}-database-${count.index + 1}"
@@ -189,9 +193,9 @@ resource "aws_security_group" "vpc-endpoint-sg" {
     to_port   = 443
     protocol  = "tcp"
     security_groups = [
-      [aws_security_group.api-sg.id]
-      [aws_security_group.worker-sg.id]
-      [aws_security_group.dashboard-sg.id]
+      aws_security_group.api-sg.id,
+      aws_security_group.worker-sg.id,
+      aws_security_group.dashboard-sg.id
     ]
   }
 
@@ -199,7 +203,7 @@ resource "aws_security_group" "vpc-endpoint-sg" {
 
 resource "aws_vpc_endpoint" "s3" {
   vpc_id            = aws_vpc.main.id
-  service_name      = "com.amazonaws.${var.region}.s3"
+  service_name      = "com.amazonaws.${var.aws_region}.s3"
   vpc_endpoint_type = "Gateway"
 
   route_table_ids = [aws_route_table.public.id, aws_route_table.private.id]
@@ -212,7 +216,7 @@ resource "aws_vpc_endpoint" "s3" {
 resource "aws_vpc_endpoint" "sqs" {
   count               = length(var.private_subnets)
   vpc_id              = aws_vpc.main.id
-  service_name        = "com.amazonaws.${var.region}.sqs"
+  service_name        = "com.amazonaws.${var.aws_region}.sqs"
   vpc_endpoint_type   = "Interface"
   private_dns_enabled = true
 
@@ -227,7 +231,7 @@ resource "aws_vpc_endpoint" "sqs" {
 resource "aws_vpc_endpoint" "ecr-api" {
   count               = length(var.private_subnets)
   vpc_id              = aws_vpc.main.id
-  service_name        = "com.amazonaws.${var.region}.ecr.api"
+  service_name        = "com.amazonaws.${var.aws_region}.ecr.api"
   vpc_endpoint_type   = "Interface"
   private_dns_enabled = true
 
@@ -241,7 +245,7 @@ resource "aws_vpc_endpoint" "ecr-api" {
 resource "aws_vpc_endpoint" "ecr-dkr" {
   count               = length(var.private_subnets)
   vpc_id              = aws_vpc.main.id
-  service_name        = "com.amazonaws.${var.region}.ecr.dkr"
+  service_name        = "com.amazonaws.${var.aws_region}.ecr.dkr"
   vpc_endpoint_type   = "Interface"
   private_dns_enabled = true
 
@@ -256,7 +260,7 @@ resource "aws_vpc_endpoint" "ecr-dkr" {
 resource "aws_vpc_endpoint" "secretsmanager" {
   count               = length(var.private_subnets)
   vpc_id              = aws_vpc.main.id
-  service_name        = "com.amazonaws.${var.region}.secretsmanager"
+  service_name        = "com.amazonaws.${var.aws_region}.secretsmanager"
   vpc_endpoint_type   = "Interface"
   private_dns_enabled = true
 
@@ -271,7 +275,7 @@ resource "aws_vpc_endpoint" "secretsmanager" {
 resource "aws_vpc_endpoint" "cloudwatch" {
   count               = length(var.private_subnets)
   vpc_id              = aws_vpc.main.id
-  service_name        = "com.amazonaws.${var.region}.logs"
+  service_name        = "com.amazonaws.${var.aws_region}.logs"
   vpc_endpoint_type   = "Interface"
   private_dns_enabled = true
 

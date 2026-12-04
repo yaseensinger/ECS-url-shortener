@@ -4,7 +4,7 @@ variable "project_name" {
 
 variable "vpc_cidr" {
   type    = string
-  default = "0.0.0.0/16"
+  default = "10.0.0.0/16"
 }
 variable "private_subnets" {
   type    = list(string)
@@ -18,15 +18,6 @@ variable "database_subnets" {
   type    = list(string)
   default = ["10.0.21.0/24", "10.0.22.0/24"]
 }
-variable "availability_zones" {
-  type    = list(string)
-  default = ["eu-west-1a", "eu-west-1b"]
-}
-
-variable "internet_gateway" {
-  type    = bool
-  default = true
-}
 variable "api_port" {
   type = number
 }
@@ -34,7 +25,7 @@ variable "api_port" {
 variable "dashboard_port" {
   type = number
 }
-variable "region" {
-  type    = string
-  default = "eu-west-1"
+variable "aws_region" {
+  description = "AWS region used for regional VPC endpoints"
+  type        = string
 }
