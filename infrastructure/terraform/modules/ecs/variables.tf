@@ -1,0 +1,68 @@
+variable "project_name" {
+  description = "The name of the project"
+  type        = string
+}
+
+
+variable "sqs_queue_url" {
+  description = "The URL for the SQS queue"
+  type        = string
+}
+
+variable "api_port" {
+  description = "The port for the API"
+  type        = number
+}
+
+variable "dashboard_port" {
+  description = "The port for the dashboard"
+  type        = number
+}
+
+variable "private_subnet_ids" {
+  description = "List of private subnet IDs"
+  type        = list(string)
+}
+
+variable "api_target_group_arn" {
+  description = "The ARN of the API target group"
+  type        = string
+}
+
+variable "api_security_group_id" {
+  description = "The security group ID for the API"
+  type        = string
+}
+
+variable "dashboard_security_group_id" {
+  description = "The security group ID for the dashboard"
+  type        = string
+}
+
+variable "worker_security_group_id" {
+  description = "The security group ID for the worker"
+  type        = string
+}
+variable "api_task_role_arn" {
+  description = "ARN of the API task role"
+  type        = string
+}
+
+variable "worker_task_role_arn" {
+  description = "ARN of the worker task role"
+  type        = string
+}
+variable "dashboard_task_role_arn" {
+  description = "ARN of the dashboard task role"
+  type        = string
+}
+
+variable "ecs_execution_role_arn" {
+  description = "ARN of the ECS task execution role"
+  type        = string
+}
+
+variable "db_secret_arn" {
+  description = "ARN of the database secret"
+  type        = string
+}
