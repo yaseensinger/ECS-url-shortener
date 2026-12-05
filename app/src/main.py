@@ -25,7 +25,11 @@ async def shorten(req: Request):
     short = hashlib.sha256(url.encode()).hexdigest()[:8]
     put_mapping(short, url)
     base_url = os.environ.get("BASE_URL", "")
-    return {"short": short, "url": url, "short_url": f"{base_url}/{short}" if base_url else short}
+    return {
+        "short": short,
+        "url": url,
+        "short_url": f"{base_url}/{short}" if base_url else short,
+    }
 
 
 @app.get("/stats/{short_id}")

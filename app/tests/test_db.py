@@ -1,4 +1,3 @@
-
 from unittest.mock import MagicMock, patch
 
 import psycopg2
@@ -26,7 +25,6 @@ def test_postgres_backend(monkeypatch):
     }
 
     with patch.object(psycopg2, "connect", return_value=mock_connection):
-
         # Initialise PostgreSQL backend
         assert db.get_backend_type() == "postgres"
 

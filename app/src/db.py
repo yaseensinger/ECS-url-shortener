@@ -31,8 +31,10 @@ def _get_backend():
 
 # -- DynamoDB backend --
 
+
 def _init_dynamodb():
     import boto3
+
     table = boto3.resource("dynamodb").Table(os.environ["TABLE_NAME"])
 
     def put(short_id: str, url: str):
@@ -53,6 +55,7 @@ def _init_dynamodb():
 
 
 # -- PostgreSQL backend --
+
 
 def _init_postgres():
     import psycopg2
@@ -85,7 +88,9 @@ def _init_postgres():
 
     def incr(short_id: str):
         with conn.cursor() as cur:
-            cur.execute("UPDATE urls SET clicks = clicks + 1 WHERE id = %s", (short_id,))
+            cur.execute(
+                "UPDATE urls SET clicks = clicks + 1 WHERE id = %s", (short_id,)
+            )
 
     return {"put": put, "get": get, "incr": incr, "type": "postgres"}
 

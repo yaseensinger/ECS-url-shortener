@@ -3,6 +3,7 @@ SQS event publisher for click analytics.
 
 Set SQS_QUEUE_URL to enable. Without it, events are logged but not published.
 """
+
 import json
 import logging
 import os
@@ -25,6 +26,7 @@ def _get_sqs():
         return None
 
     import boto3
+
     _sqs_client = boto3.client("sqs")
     return _sqs_client
 
