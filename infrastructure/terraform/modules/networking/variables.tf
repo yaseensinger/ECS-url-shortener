@@ -29,3 +29,6 @@ variable "aws_region" {
   description = "AWS region used for regional VPC endpoints"
   type        = string
 }
+variable "vpc_endpoint_security_group_id" {
+  type = string
+}

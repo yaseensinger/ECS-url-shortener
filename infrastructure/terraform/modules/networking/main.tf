@@ -93,6 +93,7 @@ resource "aws_route_table_association" "database" {
   route_table_id = aws_route_table.private.id
 }
 
+
 resource "aws_vpc_endpoint" "s3" {
   vpc_id            = aws_vpc.main.id
   service_name      = "com.amazonaws.${var.aws_region}.s3"
@@ -112,7 +113,7 @@ resource "aws_vpc_endpoint" "sqs" {
   vpc_endpoint_type   = "Interface"
   private_dns_enabled = true
 
-  security_group_ids = [aws_security_group.vpc-endpoint-sg.id]
+  security_group_ids = [var.vpc_endpoint_security_group_id]
   subnet_ids         = aws_subnet.private[*].id
 
   tags = {
@@ -127,7 +128,7 @@ resource "aws_vpc_endpoint" "ecr-api" {
   vpc_endpoint_type   = "Interface"
   private_dns_enabled = true
 
-  security_group_ids = [aws_security_group.vpc-endpoint-sg.id]
+  security_group_ids = [var.vpc_endpoint_security_group_id]
   subnet_ids         = aws_subnet.private[*].id
 
   tags = {
@@ -141,7 +142,7 @@ resource "aws_vpc_endpoint" "ecr-dkr" {
   vpc_endpoint_type   = "Interface"
   private_dns_enabled = true
 
-  security_group_ids = [aws_security_group.vpc-endpoint-sg.id]
+  security_group_ids = [var.vpc_endpoint_security_group_id]
   subnet_ids         = aws_subnet.private[*].id
 
   tags = {
@@ -156,7 +157,7 @@ resource "aws_vpc_endpoint" "secretsmanager" {
   vpc_endpoint_type   = "Interface"
   private_dns_enabled = true
 
-  security_group_ids = [aws_security_group.vpc-endpoint-sg.id]
+  security_group_ids = [var.vpc_endpoint_security_group_id]
   subnet_ids         = aws_subnet.private[*].id
 
   tags = {
@@ -171,7 +172,7 @@ resource "aws_vpc_endpoint" "cloudwatch" {
   vpc_endpoint_type   = "Interface"
   private_dns_enabled = true
 
-  security_group_ids = [aws_security_group.vpc-endpoint-sg.id]
+  security_group_ids = [var.vpc_endpoint_security_group_id]
   subnet_ids         = aws_subnet.private[*].id
 
   tags = {

@@ -10,3 +10,6 @@ variable "dashboard_port" {
 variable "api_port" {
   
 }
+variable "vpc_id" {
+  
+}

@@ -2,7 +2,7 @@
 resource "aws_security_group" "alb-sg" {
   name        = "${var.project_name}-alb-sg"
   description = "Security group for ALB"
-  vpc_id      = aws_vpc.main.id
+  vpc_id      = var.vpc_id
 
   ingress {
     from_port   = 443
@@ -21,7 +21,7 @@ resource "aws_security_group" "alb-sg" {
 resource "aws_security_group" "api-sg" {
   name        = "${var.project_name}-api-sg"
   description = "Security group for API"
-  vpc_id      = aws_vpc.main.id
+  vpc_id      = var.vpc_id
 
   ingress {
     from_port       = var.api_port
@@ -39,7 +39,7 @@ resource "aws_security_group" "api-sg" {
 resource "aws_security_group" "dashboard-sg" {
   name        = "${var.project_name}-dashboard-sg"
   description = "Security group for Dashboard"
-  vpc_id      = aws_vpc.main.id
+  vpc_id      = var.vpc_id
 
   ingress {
     from_port       = var.dashboard_port
@@ -58,7 +58,7 @@ resource "aws_security_group" "dashboard-sg" {
 resource "aws_security_group" "worker-sg" {
   name        = "${var.project_name}-worker-sg"
   description = "Security group for Worker"
-  vpc_id      = aws_vpc.main.id
+  vpc_id      = var.vpc_id
 
   egress {
     from_port   = 0
@@ -71,7 +71,7 @@ resource "aws_security_group" "worker-sg" {
 resource "aws_security_group" "database-sg" {
   name        = "${var.project_name}-database-sg"
   description = "Security group for Database"
-  vpc_id      = aws_vpc.main.id
+  vpc_id      = var.vpc_id
 
   ingress {
     from_port       = 5432
@@ -91,7 +91,7 @@ resource "aws_security_group" "database-sg" {
 resource "aws_security_group" "vpc-endpoint-sg" {
   name        = "${var.project_name}-vpc-endpoint-sg"
   description = "Security group for VPC Endpoint"
-  vpc_id      = aws_vpc.main.id
+  vpc_id      = var.vpc_id
 
   ingress {
     from_port = 443
