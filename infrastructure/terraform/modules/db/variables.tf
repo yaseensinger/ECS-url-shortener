@@ -2,7 +2,7 @@ variable "project_name" {
   type    = string
   default = "url-shortener"
 }
-variable "db_username" {
+variable "db_user_name" {
   description = "Database username stored in Secrets Manager"
   type        = string
   sensitive   = true
@@ -21,6 +21,8 @@ variable "db_name" {
 
 variable "database_subnet_ids" {
   description = "subnet ids for the databse sbunets"
-  type = string
-  sensitive = false
+  type        = list(string)
+}
+variable "database_security_group_ids" {
+  
 }
