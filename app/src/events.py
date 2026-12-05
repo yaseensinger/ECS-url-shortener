@@ -3,11 +3,12 @@ SQS event publisher for click analytics.
 
 Set SQS_QUEUE_URL to enable. Without it, events are logged but not published.
 """
-from botocore.exceptions import BotoCoreError, ClientError
-import os
 import json
-import time
 import logging
+import os
+import time
+
+from botocore.exceptions import BotoCoreError, ClientError
 
 logger = logging.getLogger(__name__)
 

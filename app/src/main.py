@@ -1,7 +1,11 @@
+import hashlib
+import os
+import time
+
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import RedirectResponse
-import os, hashlib, time, json
-from .db import put_mapping, get_mapping, get_backend_type, increment_clicks
+
+from .db import get_backend_type, get_mapping, increment_clicks, put_mapping
 from .events import publish_click_event
 
 app = FastAPI()
