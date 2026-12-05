@@ -18,7 +18,8 @@ resource "aws_db_instance" "main" {
 
   db_name  = var.db_name
   username = var.db_user_name
-  password = var.db_password
+  manage_master_user_password = true
+
 
   db_subnet_group_name   = aws_db_subnet_group.main.name
   vpc_security_group_ids = [var.database_security_group_ids]
@@ -26,5 +27,5 @@ resource "aws_db_instance" "main" {
   multi_az            = true
   publicly_accessible = false
   skip_final_snapshot = true
-  
+
 }

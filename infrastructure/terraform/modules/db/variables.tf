@@ -7,11 +7,6 @@ variable "db_user_name" {
   type        = string
   sensitive   = true
 }
-variable "db_password" {
-  description = "Database password stored in Secrets Manager"
-  type        = string
-  sensitive   = true
-}
 
 variable "db_name" {
   description = "Database name"

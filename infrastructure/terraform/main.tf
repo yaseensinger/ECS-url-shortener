@@ -24,12 +24,6 @@ module "sqs" {
   source       = "./modules/sqs"
   project_name = var.project_name
 }
-module "secrets" {
-  source       = "./modules/secrets"
-  project_name = var.project_name
-  db_password  = var.db_password
-  db_username  = var.db_username
-}
 
 module "iam" {
   source        = "./modules/iam"
@@ -67,7 +61,6 @@ module "ecs" {
 module "db" {
   source = "./modules/db"
   db_name = var.db_name
-  db_password = var.db_password
   db_user_name = var.db_username
   project_name = var.project_name
   database_subnet_ids = module.networking.database_subnet_ids
