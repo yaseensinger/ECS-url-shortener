@@ -21,3 +21,7 @@ output "vpc_endpoint_security_group_id" {
   description = "The ID of the VPC endpoint security group"
   value       = aws_security_group.vpc-endpoint-sg.id
 }
+output "database-sg-ids" {
+    description = "value"
+    value = aws_security_group.database-sg.id
+}

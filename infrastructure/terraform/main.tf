@@ -4,7 +4,7 @@ module "alb" {
   project_name          = var.project_name
   vpc_id                = module.networking.vpc_id
   public_subnet_ids     = module.networking.public_subnet_ids
-  alb_security_group_id = module.networking.alb_security_group_id
+  alb_security_group_id = module.security_groups.alb_security_group_id
   certificate_arn       = var.certificate_arn
   api_port              = var.api_port
   dashboard_port        = var.dashboard_port
@@ -17,6 +17,8 @@ module "networking" {
   dashboard_port = var.dashboard_port
   api_port       = var.api_port
   aws_region     = var.aws_region
+  vpc_endpoint_security_group_id = module.security_groups.vpc_endpoint_security_group_id
+
 }
 module "sqs" {
   source       = "./modules/sqs"
@@ -55,7 +57,7 @@ module "ecs" {
   api_security_group_id       = module.security_groups.dashboard_security_group_id
   dashboard_security_group_id = module.security_groups.dashboard_security_group_id
   worker_security_group_id    = module.security_groups.worker_security_group_id
-  private_subnet_ids          = module.security_groups.private_subnet_ids
+  private_subnet_ids          = module.networking.private_subnet_ids
 
   sqs_queue_url = module.sqs.sqs_queue_url
 
@@ -69,6 +71,8 @@ module "db" {
   db_user_name = var.db_username
   project_name = var.project_name
   database_subnet_ids = module.networking.database_subnet_ids
+  database_security_group_ids = module.security_groups.database-sg-ids
+
 }
 
 module "security_groups" {
@@ -76,5 +80,6 @@ module "security_groups" {
   project_name = var.project_name
   api_port = var.api_port
   dashboard_port = var.dashboard_port
+  vpc_id = module.networking.vpc_id
   
 }
