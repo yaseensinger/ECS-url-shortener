@@ -33,8 +33,7 @@ module "iam" {
   source        = "./modules/iam"
   project_name  = var.project_name
   sqs_queue_arn = module.sqs.sqs_queue_arn
-  secret_arn    = module.secrets.db_secret_arn
-
+  db_secret_arn    = module.secrets.db_secret_arn
 }
 
 
@@ -53,13 +52,29 @@ module "ecs" {
   worker_task_role_arn    = module.iam.worker_task_role_arn
   ecs_execution_role_arn  = module.iam.ecs_execution_role_arn
 
-  api_security_group_id       = module.networking.api_security_group_id
-  dashboard_security_group_id = module.networking.dashboard_security_group_id
-  worker_security_group_id    = module.networking.worker_security_group_id
-  private_subnet_ids          = module.networking.private_subnet_ids
+  api_security_group_id       = module.security_groups.dashboard_security_group_id
+  dashboard_security_group_id = module.security_groups.dashboard_security_group_id
+  worker_security_group_id    = module.security_groups.worker_security_group_id
+  private_subnet_ids          = module.security_groups.private_subnet_ids
 
   sqs_queue_url = module.sqs.sqs_queue_url
 
   db_secret_arn = module.secrets.db_secret_arn
 
+}
+module "db" {
+  source = "./modules/db"
+  db_name = var.db_name
+  db_password = var.db_password
+  db_user_name = var.db_username
+  project_name = var.project_name
+  database_subnet_ids = module.networking.database_subnet_ids
+}
+
+module "security_groups" {
+  source = "./modules/security_groups"
+  project_name = var.project_name
+  api_port = var.api_port
+  dashboard_port = var.dashboard_port
+  
 }
