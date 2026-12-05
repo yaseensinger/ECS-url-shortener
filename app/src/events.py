@@ -3,7 +3,7 @@ SQS event publisher for click analytics.
 
 Set SQS_QUEUE_URL to enable. Without it, events are logged but not published.
 """
-
+from botocore.exceptions import BotoCoreError, ClientError
 import os
 import json
 import time
@@ -46,7 +46,7 @@ def publish_click_event(short_code: str, ip: str, user_agent: str, referer: str)
                 QueueUrl=queue_url,
                 MessageBody=json.dumps(event),
             )
-        except Exception as e:
-            logger.warning(f"Failed to publish click event: {e}")
+        except (BotoCoreError, ClientError) as e:
+            logger.warning("Failed to publish click event: %s", e)
     else:
         logger.info(f"Click event (no SQS): {json.dumps(event)}")
