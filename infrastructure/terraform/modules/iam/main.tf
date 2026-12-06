@@ -146,7 +146,7 @@ resource "aws_iam_role_policy" "worker_task_policy" {
           "sqs:ChangeMessageVisibility"
 
         ]
-        Resource = "*"
+        Resource = var.sqs_queue_arn
       }
     ]
   })
