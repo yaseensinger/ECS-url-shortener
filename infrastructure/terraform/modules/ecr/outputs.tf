@@ -7,3 +7,8 @@ output "dashboard_repository_url" {
   description = "ECR repository URL for the dashboard"
   value       = aws_ecr_repository.dashboard.repository_url
 }
+
+output "worker_repository_url" {
+  description = "ECR repository URL for the worker"
+  value       = aws_ecr_repository.worker.repository_url
+}

@@ -27,7 +27,7 @@ resource "aws_ecr_repository" "worker" {
 
 
 resource "aws_ecr_repository" "dashboard" {
-  name                 = "${var.project_name}-dahsboard"
+  name                 = "${var.project_name}-dashboard"
   image_tag_mutability = "IMMUTABLE"
 
   image_scanning_configuration {
