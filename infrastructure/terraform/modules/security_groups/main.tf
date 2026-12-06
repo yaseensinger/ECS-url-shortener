@@ -10,6 +10,12 @@ resource "aws_security_group" "alb-sg" {
     protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
   }
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
   egress {
     from_port   = 0
     to_port     = 0
@@ -86,22 +92,11 @@ resource "aws_security_group" "database-sg" {
     protocol        = "tcp"
     security_groups = [aws_security_group.worker-sg.id]
   }
-}
-
-resource "aws_security_group" "vpc-endpoint-sg" {
-  name        = "${var.project_name}-vpc-endpoint-sg"
-  description = "Security group for VPC Endpoint"
-  vpc_id      = var.vpc_id
 
   ingress {
-    from_port = 443
-    to_port   = 443
-    protocol  = "tcp"
-    security_groups = [
-      aws_security_group.api-sg.id,
-      aws_security_group.worker-sg.id,
-      aws_security_group.dashboard-sg.id
-    ]
+    from_port       = 5432
+    to_port         = 5432
+    protocol        = "tcp"
+    security_groups = [aws_security_group.dashboard-sg.id]
   }
-
 }
