@@ -2,6 +2,26 @@ data "aws_availability_zones" "available" {
   state = "available"
 }
 
+resource "aws_security_group" "vpc_endpoint" {
+  name        = "${var.project_name}-vpc-endpoint-sg"
+  description = "HTTPS access to interface endpoints from within the VPC"
+  vpc_id      = aws_vpc.main.id
+
+  ingress {
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
+    cidr_blocks = [var.vpc_cidr]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = [var.vpc_cidr]
+  }
+}
+
 resource "aws_vpc" "main" {
   cidr_block           = var.vpc_cidr
   enable_dns_support   = true
@@ -107,13 +127,12 @@ resource "aws_vpc_endpoint" "s3" {
 }
 
 resource "aws_vpc_endpoint" "sqs" {
-  count               = length(var.private_subnets)
   vpc_id              = aws_vpc.main.id
   service_name        = "com.amazonaws.${var.aws_region}.sqs"
   vpc_endpoint_type   = "Interface"
   private_dns_enabled = true
 
-  security_group_ids = [var.vpc_endpoint_security_group_id]
+  security_group_ids = [aws_security_group.vpc_endpoint.id]
   subnet_ids         = aws_subnet.private[*].id
 
   tags = {
@@ -122,13 +141,12 @@ resource "aws_vpc_endpoint" "sqs" {
 }
 
 resource "aws_vpc_endpoint" "ecr-api" {
-  count               = length(var.private_subnets)
   vpc_id              = aws_vpc.main.id
   service_name        = "com.amazonaws.${var.aws_region}.ecr.api"
   vpc_endpoint_type   = "Interface"
   private_dns_enabled = true
 
-  security_group_ids = [var.vpc_endpoint_security_group_id]
+  security_group_ids = [aws_security_group.vpc_endpoint.id]
   subnet_ids         = aws_subnet.private[*].id
 
   tags = {
@@ -136,13 +154,12 @@ resource "aws_vpc_endpoint" "ecr-api" {
   }
 }
 resource "aws_vpc_endpoint" "ecr-dkr" {
-  count               = length(var.private_subnets)
   vpc_id              = aws_vpc.main.id
   service_name        = "com.amazonaws.${var.aws_region}.ecr.dkr"
   vpc_endpoint_type   = "Interface"
   private_dns_enabled = true
 
-  security_group_ids = [var.vpc_endpoint_security_group_id]
+  security_group_ids = [aws_security_group.vpc_endpoint.id]
   subnet_ids         = aws_subnet.private[*].id
 
   tags = {
@@ -151,13 +168,12 @@ resource "aws_vpc_endpoint" "ecr-dkr" {
 }
 
 resource "aws_vpc_endpoint" "secretsmanager" {
-  count               = length(var.private_subnets)
   vpc_id              = aws_vpc.main.id
   service_name        = "com.amazonaws.${var.aws_region}.secretsmanager"
   vpc_endpoint_type   = "Interface"
   private_dns_enabled = true
 
-  security_group_ids = [var.vpc_endpoint_security_group_id]
+  security_group_ids = [aws_security_group.vpc_endpoint.id]
   subnet_ids         = aws_subnet.private[*].id
 
   tags = {
@@ -166,13 +182,12 @@ resource "aws_vpc_endpoint" "secretsmanager" {
 }
 
 resource "aws_vpc_endpoint" "cloudwatch" {
-  count               = length(var.private_subnets)
   vpc_id              = aws_vpc.main.id
   service_name        = "com.amazonaws.${var.aws_region}.logs"
   vpc_endpoint_type   = "Interface"
   private_dns_enabled = true
 
-  security_group_ids = [var.vpc_endpoint_security_group_id]
+  security_group_ids = [aws_security_group.vpc_endpoint.id]
   subnet_ids         = aws_subnet.private[*].id
 
   tags = {
