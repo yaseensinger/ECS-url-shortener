@@ -3,8 +3,8 @@ variable "project_name" {
   type        = string
 }
 
-variable "db_secret_arn" {
-  description = "The ARN of the database secret"
+variable "database_url_secret_arn" {
+  description = "ARN of the Secrets Manager secret containing the full DATABASE_URL"
   type        = string
 }
 
