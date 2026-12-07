@@ -19,5 +19,5 @@ variable "database_subnet_ids" {
   type        = list(string)
 }
 variable "database_security_group_ids" {
-  
+
 }
