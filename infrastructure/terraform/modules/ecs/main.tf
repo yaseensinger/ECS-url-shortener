@@ -1,9 +1,5 @@
 resource "aws_ecs_cluster" "main" {
-
   name = "${var.project_name}-cluster"
-
-
-
 }
 
 resource "aws_ecs_task_definition" "api" {
@@ -12,36 +8,27 @@ resource "aws_ecs_task_definition" "api" {
   requires_compatibilities = ["FARGATE"]
   cpu                      = "256"
   memory                   = "512"
+  task_role_arn            = var.api_task_role_arn
+  execution_role_arn       = var.ecs_execution_role_arn
 
-  task_role_arn      = var.api_task_role_arn
-  execution_role_arn = var.ecs_execution_role_arn
-
-  container_definitions = jsonencode([
-    {
-      name      = "api"
-      image     = "${var.project_name}-api:latest"
-      essential = true
-      portMappings = [
-        {
-          containerPort = var.api_port
-          hostPort      = var.api_port
-        }
-      ]
-      secrets = [
-        {
-          name      = "DB_USERNAME"
-          valueFrom = "${var.db_secret_arn}:db_username::"
-        },
-        {
-          name      = "DB_PASSWORD"
-          valueFrom = "${var.db_secret_arn}:db_password::"
-        }
-      ]
-    }
-
-  ])
-
-
+  container_definitions = jsonencode([{
+    name      = "api"
+    image     = var.api_image
+    essential = true
+    portMappings = [{
+      containerPort = var.api_port
+      hostPort      = var.api_port
+      protocol      = "tcp"
+    }]
+    environment = [{
+      name  = "SQS_QUEUE_URL"
+      value = var.sqs_queue_url
+    }]
+    secrets = [{
+      name      = "DATABASE_URL"
+      valueFrom = var.database_url_secret_arn
+    }]
+  }])
 }
 
 resource "aws_ecs_task_definition" "dashboard" {
@@ -53,32 +40,24 @@ resource "aws_ecs_task_definition" "dashboard" {
   task_role_arn            = var.dashboard_task_role_arn
   execution_role_arn       = var.ecs_execution_role_arn
 
-  container_definitions = jsonencode([
-    {
-      name      = "dashboard"
-      image     = "${var.project_name}-dashboard:latest"
-      essential = true
-      portMappings = [
-        {
-          containerPort = var.dashboard_port
-          hostPort      = var.dashboard_port
-        }
-      ]
-      secrets = [
-        {
-          name      = "DB_USERNAME"
-          valueFrom = "${var.db_secret_arn}:db_username::"
-        },
-        {
-          name      = "DB_PASSWORD"
-          valueFrom = "${var.db_secret_arn}:db_password::"
-        }
-      ]
-    }
-
-  ])
-
-
+  container_definitions = jsonencode([{
+    name      = "dashboard"
+    image     = var.dashboard_image
+    essential = true
+    portMappings = [{
+      containerPort = var.dashboard_port
+      hostPort      = var.dashboard_port
+      protocol      = "tcp"
+    }]
+    environment = [{
+      name  = "PORT"
+      value = tostring(var.dashboard_port)
+    }]
+    secrets = [{
+      name      = "DATABASE_URL"
+      valueFrom = var.database_url_secret_arn
+    }]
+  }])
 }
 
 resource "aws_ecs_task_definition" "worker" {
@@ -90,32 +69,19 @@ resource "aws_ecs_task_definition" "worker" {
   task_role_arn            = var.worker_task_role_arn
   execution_role_arn       = var.ecs_execution_role_arn
 
-  container_definitions = jsonencode([
-    {
-      name      = "worker"
-      image     = "${var.project_name}-worker:latest"
-      essential = true
-      secrets = [
-        {
-          name      = "DB_USERNAME"
-          valueFrom = "${var.db_secret_arn}:db_username::"
-        },
-        {
-          name      = "DB_PASSWORD"
-          valueFrom = "${var.db_secret_arn}:db_password::"
-        }
-      ]
-      environment = [
-        {
-          name  = "SQS_QUEUE_URL"
-          value = var.sqs_queue_url
-        }
-
-      ]
-    }
-
-  ])
-
+  container_definitions = jsonencode([{
+    name      = "worker"
+    image     = var.worker_image
+    essential = true
+    environment = [{
+      name  = "SQS_QUEUE_URL"
+      value = var.sqs_queue_url
+    }]
+    secrets = [{
+      name      = "DATABASE_URL"
+      valueFrom = var.database_url_secret_arn
+    }]
+  }])
 }
 
 resource "aws_ecs_service" "api" {
@@ -125,10 +91,15 @@ resource "aws_ecs_service" "api" {
   desired_count   = 2
   launch_type     = "FARGATE"
 
+  deployment_circuit_breaker {
+    enable   = true
+    rollback = true
+  }
+
   network_configuration {
     subnets          = var.private_subnet_ids
     security_groups  = [var.api_security_group_id]
-    assign_public_ip = true
+    assign_public_ip = false
   }
 
   load_balancer {
@@ -138,31 +109,46 @@ resource "aws_ecs_service" "api" {
   }
 }
 
-
 resource "aws_ecs_service" "worker" {
   name            = "${var.project_name}-worker-service"
   cluster         = aws_ecs_cluster.main.id
-  task_definition = aws_ecs_task_definition.api.arn
+  task_definition = aws_ecs_task_definition.worker.arn
   desired_count   = 1
   launch_type     = "FARGATE"
+
+  deployment_circuit_breaker {
+    enable   = true
+    rollback = true
+  }
 
   network_configuration {
     subnets          = var.private_subnet_ids
     security_groups  = [var.worker_security_group_id]
-    assign_public_ip = true
+    assign_public_ip = false
   }
 }
 
 resource "aws_ecs_service" "dashboard" {
   name            = "${var.project_name}-dashboard-service"
   cluster         = aws_ecs_cluster.main.id
-  task_definition = aws_ecs_task_definition.api.arn
+  task_definition = aws_ecs_task_definition.dashboard.arn
   desired_count   = 1
   launch_type     = "FARGATE"
+
+  deployment_circuit_breaker {
+    enable   = true
+    rollback = true
+  }
 
   network_configuration {
     subnets          = var.private_subnet_ids
     security_groups  = [var.dashboard_security_group_id]
-    assign_public_ip = true
+    assign_public_ip = false
+  }
+
+  load_balancer {
+    target_group_arn = var.dashboard_target_group_arn
+    container_name   = "dashboard"
+    container_port   = var.dashboard_port
   }
 }

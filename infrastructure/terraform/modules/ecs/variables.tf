@@ -29,6 +29,23 @@ variable "api_target_group_arn" {
   type        = string
 }
 
+variable "dashboard_target_group_arn" {
+  description = "The ARN of the dashboard target group"
+  type        = string
+}
+
+variable "api_image" {
+  type = string
+}
+
+variable "worker_image" {
+  type = string
+}
+
+variable "dashboard_image" {
+  type = string
+}
+
 variable "api_security_group_id" {
   description = "The security group ID for the API"
   type        = string
@@ -62,7 +79,7 @@ variable "ecs_execution_role_arn" {
   type        = string
 }
 
-variable "db_secret_arn" {
-  description = "ARN of the database secret"
+variable "database_url_secret_arn" {
+  description = "ARN of the Secrets Manager secret containing the full DATABASE_URL"
   type        = string
 }
