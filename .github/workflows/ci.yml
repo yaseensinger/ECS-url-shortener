@@ -1,5 +1,5 @@
 
-name: Python CI
+name: CI
 
 on:
   push:
@@ -37,3 +37,4 @@ jobs:
       - name: Run Python tests
         run: |
           python -m pytest app/tests/ -v
+    
