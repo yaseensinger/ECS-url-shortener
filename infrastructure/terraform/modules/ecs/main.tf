@@ -56,7 +56,7 @@ resource "aws_ecs_task_definition" "dashboard" {
     secrets = [{
       name      = "DATABASE_URL"
       valueFrom = var.database_url_secret_arn
-    }]  }])
+  }] }])
 }
 
 resource "aws_ecs_task_definition" "worker" {
