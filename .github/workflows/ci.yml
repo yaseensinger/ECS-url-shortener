@@ -37,7 +37,7 @@ jobs:
       - name: Run Python tests
         run: |
           python -m pytest app/tests/ -v
-          
+
   go:
     name: Go checks (${{ matrix.service }})
     runs-on: ubuntu-latest
@@ -74,3 +74,27 @@ jobs:
 
       - name: Build
         run: go build ./...
+        
+  terraform:
+    name: Terraform checks
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: infrastructure/terraform
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Check formatting
+        run: terraform fmt -check -recursive
+
+      - name: Initialize without a backend
+        run: terraform init -backend=false -input=false
+
+      - name: Validate configuration
+        run: terraform validate
