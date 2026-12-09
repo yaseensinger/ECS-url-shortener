@@ -1,0 +1,3 @@
+build images 
+push to ecr
+deploy new task def version ?
