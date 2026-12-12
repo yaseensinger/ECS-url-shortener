@@ -83,3 +83,11 @@ module "security_groups" {
   vpc_id         = module.networking.vpc_id
 
 }
+
+variable "project_name" {
+  type = string
+}
+
+variable "alb_arn" {
+  type = string
+}
