@@ -1,6 +1,5 @@
 variable "project_name" {
-  type    = string
-  default = "url-shortener"
+  type = string
 }
 variable "db_user_name" {
   description = "Database username stored in Secrets Manager"
