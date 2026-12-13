@@ -31,8 +31,3 @@ variable "db_name" {
   description = "Database name"
   type        = string
 }
-variable "state" {
-  description = "state file location"
-  type = string
-  
-}
