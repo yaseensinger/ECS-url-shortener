@@ -3,7 +3,7 @@
 data "aws_caller_identity" "current" {}
 
 resource "aws_s3_bucket" "terraform_state-dev" {
-  bucket = "url-shortener-terraform-state-dev"
+  bucket = "url-shortener-terraform-state-dev-${data.aws_caller_identity.current.account_id}"
 
   tags = {
     Name = "terraform-state-dev"
@@ -42,7 +42,7 @@ resource "aws_s3_bucket_public_access_block" "terraform_state-dev" {
 
 
 resource "aws_s3_bucket" "terraform_state-prod" {
-  bucket = "url-shortener-terraform-state-prod"
+  bucket = "url-shortener-terraform-state-prod-${data.aws_caller_identity.current.account_id}"
 
   tags = {
     Name = "terraform-state-prod"
