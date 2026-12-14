@@ -39,6 +39,8 @@ module "iam" {
 module "ecs" {
   source = "./modules/ecs"
 
+  depends_on = [module.iam]
+
   dashboard_port = var.dashboard_port
   api_port       = var.api_port
 
