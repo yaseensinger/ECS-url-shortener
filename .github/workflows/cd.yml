@@ -75,3 +75,47 @@ jobs:
           tags: ${{ steps.login-ecr.outputs.registry }}/url-shortener-dev-dashboard:${{ env.IMAGE_TAG }}
           cache-from: type=gha,scope=dashboard
           cache-to: type=gha,mode=max,scope=dashboard
+
+  terraform-deploy-dev:
+    name: Deploy dev with Terraform
+    needs: build-and-push
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
+    env:
+      AWS_REGION: eu-west-2
+      IMAGE_TAG: ${{ github.event.workflow_run.head_sha }}
+
+    steps:
+      - name: Check out the commit that passed CI
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Configure AWS credentials with OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_TERRAFORM_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+
+      - name: Initialize dev backend
+        working-directory: infrastructure/terraform
+        run: terraform init -input=false -backend-config=backend-dev.hcl
+
+      - name: Create dev plan
+        working-directory: infrastructure/terraform
+        run: >
+          terraform plan -input=false
+          -var-file=enviroments/dev/terraform.tfvars
+          -var="image_tag=${IMAGE_TAG}"
+          -out=tfplan
+
+      - name: Apply dev plan
+        working-directory: infrastructure/terraform
+        run: terraform apply -input=false tfplan
