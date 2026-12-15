@@ -52,7 +52,7 @@ jobs:
           context: ./app
           file: ./app/Dockerfile
           push: true
-          tags: ${{ steps.login-ecr.outputs.registry }}/url-shortener-api:${{ env.IMAGE_TAG }}
+          tags: ${{ steps.login-ecr.outputs.registry }}/url-shortener-dev-api:${{ env.IMAGE_TAG }}
           cache-from: type=gha,scope=api
           cache-to: type=gha,mode=max,scope=api
 
@@ -62,7 +62,7 @@ jobs:
           context: ./services/worker
           file: ./services/worker/dockerfile
           push: true
-          tags: ${{ steps.login-ecr.outputs.registry }}/url-shortener-worker:${{ env.IMAGE_TAG }}
+          tags: ${{ steps.login-ecr.outputs.registry }}/url-shortener-dev-worker:${{ env.IMAGE_TAG }}
           cache-from: type=gha,scope=worker
           cache-to: type=gha,mode=max,scope=worker
 
@@ -72,6 +72,6 @@ jobs:
           context: ./services/dashboard
           file: ./services/dashboard/dockerfile
           push: true
-          tags: ${{ steps.login-ecr.outputs.registry }}/url-shortener-dashboard:${{ env.IMAGE_TAG }}
+          tags: ${{ steps.login-ecr.outputs.registry }}/url-shortener-dev-dashboard:${{ env.IMAGE_TAG }}
           cache-from: type=gha,scope=dashboard
           cache-to: type=gha,mode=max,scope=dashboard
