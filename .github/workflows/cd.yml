@@ -11,22 +11,20 @@ permissions:
 
 jobs:
   build-and-push:
-    name: Build and push images to ECR
+    name: Build and push immutable images
     if: >-
       ${{
         github.event.workflow_run.conclusion == 'success' &&
-        github.event.workflow_run.event == 'push'}}
-
+        github.event.workflow_run.event == 'push' }}
     runs-on: ubuntu-latest
-
     permissions:
       contents: read
       id-token: write
-
+    outputs:
+      image_tag: ${{ github.event.workflow_run.head_sha }}
     env:
       AWS_REGION: eu-west-2
       IMAGE_TAG: ${{ github.event.workflow_run.head_sha }}
-
     steps:
       - name: Check out the commit that passed CI
         uses: actions/checkout@v4
@@ -46,49 +44,50 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Build and push API image
+      - name: Build and push API image to dev
         uses: docker/build-push-action@v6
         with:
           context: ./app
           file: ./app/Dockerfile
           push: true
-          tags: ${{ steps.login-ecr.outputs.registry }}/url-shortener-dev-api:${{ env.IMAGE_TAG }}
+          tags: |
+            ${{ steps.login-ecr.outputs.registry }}/url-shortener-dev-api:${{ env.IMAGE_TAG }}
           cache-from: type=gha,scope=api
           cache-to: type=gha,mode=max,scope=api
 
-      - name: Build and push worker image
+      - name: Build and push worker image to dev
         uses: docker/build-push-action@v6
         with:
           context: ./services/worker
           file: ./services/worker/dockerfile
           push: true
-          tags: ${{ steps.login-ecr.outputs.registry }}/url-shortener-dev-worker:${{ env.IMAGE_TAG }}
-          cache-from: type=gha,scope=worker
+          tags: |
+            ${{ steps.login-ecr.outputs.registry }}/url-shortener-dev-worker:${{ env.IMAGE_TAG }}
           cache-to: type=gha,mode=max,scope=worker
 
-      - name: Build and push dashboard image
+      - name: Build and push dashboard image to dev
         uses: docker/build-push-action@v6
         with:
           context: ./services/dashboard
           file: ./services/dashboard/dockerfile
           push: true
-          tags: ${{ steps.login-ecr.outputs.registry }}/url-shortener-dev-dashboard:${{ env.IMAGE_TAG }}
+          tags: |
+            ${{ steps.login-ecr.outputs.registry }}/url-shortener-dev-dashboard:${{ env.IMAGE_TAG }}
           cache-from: type=gha,scope=dashboard
           cache-to: type=gha,mode=max,scope=dashboard
 
-  terraform-deploy-dev:
-    name: Deploy dev with Terraform
+  deploy-dev:
+    name: Deploy dev
     needs: build-and-push
     runs-on: ubuntu-latest
-
     permissions:
       contents: read
       id-token: write
-
     env:
       AWS_REGION: eu-west-2
-      IMAGE_TAG: ${{ github.event.workflow_run.head_sha }}
-
+      IMAGE_TAG: ${{ needs.build-and-push.outputs.image_tag }}
+    outputs:
+      alb_dns_name: ${{ steps.terraform-output.outputs.alb_dns_name }}
     steps:
       - name: Check out the commit that passed CI
         uses: actions/checkout@v4
@@ -108,14 +107,52 @@ jobs:
         working-directory: infrastructure/terraform
         run: terraform init -input=false -backend-config=backend-dev.hcl
 
-      - name: Create dev plans
+      - name: Plan dev deployment
         working-directory: infrastructure/terraform
-        run: >
+        run: >-
           terraform plan -input=false
           -var-file=enviroments/dev/terraform.tfvars
           -var="image_tag=${IMAGE_TAG}"
           -out=tfplan
 
-      - name: Apply dev plan
+      - name: Apply dev deployment
         working-directory: infrastructure/terraform
         run: terraform apply -input=false tfplan
+
+      - name: Read dev ALB address
+        id: terraform-output
+        working-directory: infrastructure/terraform
+        run: echo "alb_dns_name=$(terraform output -raw alb_dns_name)" >> "$GITHUB_OUTPUT"
+
+  smoke-test-dev:
+    name: Smoke test dev
+    needs: deploy-dev
+    runs-on: ubuntu-latest
+    env:
+      ALB_DNS_NAME: ${{ needs.deploy-dev.outputs.alb_dns_name }}
+    steps:
+      - name: Check dev API and database-backed dashboard
+        shell: bash
+        run: |
+          set -euo pipefail
+          base_url="https://${ALB_DNS_NAME}"
+          ready=false
+
+          for attempt in $(seq 1 20); do
+            if curl --insecure --fail --silent --show-error "${base_url}/healthz" \
+              | jq -e '.status == "ok" and .db == "postgres"' >/dev/null; then
+              ready=true
+              break
+            fi
+            echo "Dev API is not healthy yet (attempt ${attempt}/20); retrying in 15 seconds."
+            sleep 15
+          done
+
+          if [[ "$ready" != true ]]; then
+            echo "Dev API smoke check did not become healthy."
+            exit 1
+          fi
+
+          curl --insecure --fail --silent --show-error "${base_url}/summary" \
+            | jq -e 'has("total_urls") and has("total_clicks") and has("clicks_today")' >/dev/null
+
