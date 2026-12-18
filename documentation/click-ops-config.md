@@ -149,7 +149,7 @@ Dashboard does not currently require AWS service permissions in its application 
 
 ---
 
-## ECS — Fargate
+## ECS — Fargate  3 
 
 **Cluster:** `url-shortener-redis`
 
