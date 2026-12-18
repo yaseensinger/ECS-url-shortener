@@ -43,17 +43,17 @@ module "ecs" {
 
   dashboard_port = var.dashboard_port
   api_port       = var.api_port
-  frontend_port = var.frontend_port
+  frontend_port  = var.frontend_port
 
   api_target_group_arn       = module.alb.api_target_group_arn
   dashboard_target_group_arn = module.alb.dashboard_target_group_arn
-  frontend_target_group_arn = module.alb.frontend_target_group_arn
+  frontend_target_group_arn  = module.alb.frontend_target_group_arn
 
   project_name    = var.project_name
   api_image       = "${module.ecr.api_repository_url}:${var.image_tag}"
   worker_image    = "${module.ecr.worker_repository_url}:${var.image_tag}"
   dashboard_image = "${module.ecr.dashboard_repository_url}:${var.image_tag}"
-  frontend_image = "${module.ecr.frontend_repository_url}:${var.image_tag}"
+  frontend_image  = "${module.ecr.frontend_repository_url}:${var.image_tag}"
 
   api_task_role_arn       = module.iam.api_task_role_arn
   dashboard_task_role_arn = module.iam.dashboard_task_role_arn
@@ -87,6 +87,6 @@ module "security_groups" {
   api_port       = var.api_port
   dashboard_port = var.dashboard_port
   vpc_id         = module.networking.vpc_id
-  frontend_port = var.frontend_port
+  frontend_port  = var.frontend_port
 
 }

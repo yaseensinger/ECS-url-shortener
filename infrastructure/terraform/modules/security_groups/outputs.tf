@@ -22,6 +22,3 @@ output "database-sg-ids" {
   value       = aws_security_group.database-sg.id
 }
 
-output "frontend_target_group_arn" {
-  value = aws_lb_target_group.frontend.arn
-}

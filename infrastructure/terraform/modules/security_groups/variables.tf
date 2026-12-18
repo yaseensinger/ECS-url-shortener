@@ -15,5 +15,5 @@ variable "vpc_id" {
 }
 
 variable "frontend_port" {
-  
+
 }

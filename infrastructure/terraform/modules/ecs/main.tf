@@ -148,7 +148,7 @@ resource "aws_ecs_service" "frontend" {
     security_groups  = [var.worker_security_group_id]
     assign_public_ip = false
   }
-    load_balancer {
+  load_balancer {
     target_group_arn = var.frontend_target_group_arn
     container_name   = "frontend"
     container_port   = var.frontend_port
