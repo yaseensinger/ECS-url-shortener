@@ -17,3 +17,7 @@ output "dashboard_target_group_arn" {
   description = "ARN of the dashboard target group"
   value       = aws_lb_target_group.dashboard.arn
 }
+
+output "frontend_target_group_arn" {
+  value = aws_lb_target_group.frontend.arn
+}

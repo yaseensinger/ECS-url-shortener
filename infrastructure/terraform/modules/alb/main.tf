@@ -95,3 +95,34 @@ resource "aws_alb_listener_rule" "dashboard" {
     }
   }
 }
+
+resource "aws_lb_target_group" "frontend" {
+  name        = "${var.project_name}-frontend-tg"
+  port        = 80
+  protocol    = "HTTP"
+  vpc_id      = var.vpc_id
+  target_type = "ip"
+
+  health_check {
+    path    = "/ui/"
+    matcher = "200"
+  }
+}
+
+
+resource "aws_alb_listener_rule" "frontend" {
+  listener_arn = aws_alb_listener.https.arn
+  priority     = 110
+
+  action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.frontend.arn
+  }
+
+  condition {
+    path_pattern {
+      values = ["/ui", "/ui/*"]
+    }
+  }
+}
+
