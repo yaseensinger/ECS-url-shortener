@@ -127,6 +127,27 @@ resource "aws_iam_role" "worker_task_role" {
   })
 }
 
+resource "aws_iam_role" "frontend_task_role" {
+  name = "${var.project_name}-frontend-task-role"
+
+  assume_role_policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Principal = {
+          Service = "ecs-tasks.amazonaws.com"
+        }
+        Action = "sts:AssumeRole"
+      }
+    ]
+  })
+
+  tags = {
+    Name = "${var.project_name}-fronend-task-role"
+  }
+}
+
 # inline worker role  
 resource "aws_iam_role_policy" "worker_task_policy" {
   name = "${var.project_name}-worker-task-policy"
