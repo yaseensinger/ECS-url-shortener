@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Link Studio</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header><div class="brand"><span class="mark">↗</span> Link Studio</div><span class="badge">URL workspace</span></header>
+  <main>
+    <section class="intro"><p class="eyebrow">LINK MANAGEMENT</p><h1>Short links, clear insights.</h1><p>Create a short link and follow its activity from one place.</p></section>
+    <section class="panel" aria-labelledby="create-title">
+      <h2 id="create-title">Create a link</h2>
+      <form id="create-form"><label for="url">Destination URL</label><div class="row"><input id="url" type="url" placeholder="https://example.com/article" required><button type="submit">Shorten URL</button></div></form>
+      <p id="create-message" role="status"></p>
+      <div id="result" hidden><span>Short link</span><div class="row"><input id="short-url" readonly aria-label="Short link"><button id="copy" type="button">Copy</button></div></div>
+    </section>
+    <section class="panel" aria-labelledby="activity-title"><div class="heading"><h2 id="activity-title">Activity overview</h2><button id="refresh" class="secondary" type="button">Refresh</button></div>
+      <div class="metrics"><div><span>Total links</span><strong id="total-urls">—</strong></div><div><span>Total clicks</span><strong id="total-clicks">—</strong></div><div><span>Clicks today</span><strong id="clicks-today">—</strong></div></div>
+      <p id="activity-message" role="status"></p>
+    </section>
+    <section class="panel" aria-labelledby="stats-title"><h2 id="stats-title">Link statistics</h2><form id="stats-form"><label for="code">Short code</label><div class="row"><input id="code" placeholder="e.g. a1b2c3d4" required><button type="submit">Look up</button></div></form><p id="stats-message" role="status"></p></section>
+  </main>
+</body>
+</html>
