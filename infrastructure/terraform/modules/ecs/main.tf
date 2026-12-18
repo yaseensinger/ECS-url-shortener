@@ -145,7 +145,7 @@ resource "aws_ecs_service" "frontend" {
 
   network_configuration {
     subnets          = var.private_subnet_ids
-    security_groups  = [var.worker_security_group_id]
+    security_groups  = [var.frontend_security_group_id]
     assign_public_ip = false
   }
   load_balancer {

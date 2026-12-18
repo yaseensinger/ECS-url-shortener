@@ -64,6 +64,7 @@ module "ecs" {
   api_security_group_id       = module.security_groups.api_security_group_id
   dashboard_security_group_id = module.security_groups.dashboard_security_group_id
   worker_security_group_id    = module.security_groups.worker_security_group_id
+  frontend_security_group_id = module.security_groups.frontend_security_group_id
   private_subnet_ids          = module.networking.private_subnet_ids
 
   sqs_queue_url = module.sqs.sqs_queue_url

@@ -75,6 +75,11 @@ variable "worker_security_group_id" {
   description = "The security group ID for the worker"
   type        = string
 }
+variable "frontend_security_group_id" {
+  description = "The security group ID for the frontend"
+  type        = string
+}
+
 
 #role arns
 variable "api_task_role_arn" {
