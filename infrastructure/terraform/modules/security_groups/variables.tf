@@ -13,3 +13,7 @@ variable "api_port" {
 variable "vpc_id" {
 
 }
+
+variable "frontend_port" {
+  
+}

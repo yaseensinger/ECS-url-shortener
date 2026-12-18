@@ -42,6 +42,26 @@ resource "aws_security_group" "api-sg" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 }
+
+resource "aws_security_group" "frontend-sg" {
+  name        = "${var.project_name}-frontend-sg"
+  description = "Security group for frontend"
+  vpc_id      = var.vpc_id
+
+  ingress {
+    from_port       = var.frontend_port
+    to_port         = var.frontend_port
+    protocol        = "tcp"
+    security_groups = [aws_security_group.alb-sg.id]
+  }
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
 resource "aws_security_group" "dashboard-sg" {
   name        = "${var.project_name}-dashboard-sg"
   description = "Security group for Dashboard"
