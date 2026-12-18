@@ -81,6 +81,19 @@ jobs:
             ${{ steps.login-ecr.outputs.registry }}/url-shortener-prod-dashboard:${{ env.IMAGE_TAG }}
           cache-from: type=gha,scope=dashboard
           cache-to: type=gha,mode=max,scope=dashboard
+        
+      - name: Build and push frontend image to dev and prod ECR
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          file: ./services/frontend/dockerfile
+          push: true
+          tags: |
+            ${{ steps.login-ecr.outputs.registry }}/url-shortener-dev-frontend:${{ env.IMAGE_TAG }}
+            ${{ steps.login-ecr.outputs.registry }}/url-shortener-prod-frontend:${{ env.IMAGE_TAG }}
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
+      
 
   deploy-dev:
     name: Deploy dev
