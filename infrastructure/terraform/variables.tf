@@ -11,7 +11,11 @@ variable "api_port" {
 }
 variable "dashboard_port" {
   type    = number
-  default = 3000
+  default = 8081
+}
+variable "frontend_port" {
+  type    = number
+  default = 80
 }
 variable "project_name" {
   type    = string
