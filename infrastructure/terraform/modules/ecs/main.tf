@@ -108,6 +108,54 @@ resource "aws_ecs_service" "api" {
   }
 }
 
+
+
+resource "aws_ecs_task_definition" "frontend" {
+  family                   = "${var.project_name}-frontend"
+  network_mode             = "awsvpc"
+  requires_compatibilities = ["FARGATE"]
+  cpu                      = "256"
+  memory                   = "512"
+  task_role_arn            = var.frontend_task_role_arn
+  execution_role_arn       = var.ecs_execution_role_arn
+
+  container_definitions = jsonencode([{
+    name      = "frontend"
+    image     = var.frontend_image
+    essential = true
+    portMappings = [{
+      containerPort = var.frontend_port
+      hostPort      = var.frontend_port
+      protocol      = "tcp"
+    }]
+  }])
+}
+
+resource "aws_ecs_service" "frontend" {
+  name            = "${var.project_name}-frontend-service"
+  cluster         = aws_ecs_cluster.main.id
+  task_definition = aws_ecs_task_definition.frontend.arn
+  desired_count   = 1
+  launch_type     = "FARGATE"
+
+  deployment_circuit_breaker {
+    enable   = true
+    rollback = true
+  }
+
+  network_configuration {
+    subnets          = var.private_subnet_ids
+    security_groups  = [var.worker_security_group_id]
+    assign_public_ip = false
+  }
+    load_balancer {
+    target_group_arn = var.frontend_target_group_arn
+    container_name   = "frontend"
+    container_port   = var.frontend_port
+  }
+}
+
+
 resource "aws_ecs_service" "worker" {
   name            = "${var.project_name}-worker-service"
   cluster         = aws_ecs_cluster.main.id
