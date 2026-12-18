@@ -12,3 +12,8 @@ output "worker_repository_url" {
   description = "ECR repository URL for the worker"
   value       = aws_ecr_repository.worker.repository_url
 }
+
+output "frontend_repository_url" {
+  description = "ECR repository URL for the frontend"
+  value       = aws_ecr_repository.frontend.repository_url
+}
